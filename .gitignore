@@ -1,0 +1,48 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+.venv
+
+# Dependencies
+node_modules/
+
+# Logs
+*.log
+ift_consultas.log
+
+# Resultados
+resultados_*.csv
+pagina_resultado.html
+
+# Archivos temporales
+*.tmp
+*.temp
+~*
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Sistema local
+numeros_a_consultar.csv
+
+# Docker local
+docker-compose.override.yml
+
+# Variables de entorno
+.env.local
+.env.*.local
+
+# Frontend dist (se reconstruye)
+frontend/dist/
+
+# Archivos de prueba
+*.bak

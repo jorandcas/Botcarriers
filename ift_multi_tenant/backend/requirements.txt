@@ -1,0 +1,50 @@
+# FastAPI y servidor
+fastapi==0.109.0
+uvicorn[standard]==0.27.0
+gunicorn==21.2.0
+
+# Base de datos
+sqlalchemy==2.0.25
+psycopg2-binary==2.9.9
+alembic==1.13.1
+
+# Redis y Celery
+celery[redis]==5.3.6
+redis==5.0.1
+
+# Autenticación
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+bcrypt==4.0.1
+python-multipart==0.0.6
+
+# Validación y schemas
+pydantic==2.5.3
+pydantic-settings==2.1.0
+email-validator==2.1.0
+
+# Manipulación de archivos
+pandas==2.2.0
+openpyxl==3.1.2
+
+# HTTP
+httpx==0.26.0
+requests==2.31.0
+
+# Selenium (scripts de consulta)
+selenium==4.18.1
+
+# Utilidades
+python-dateutil==2.8.2
+pytz==2024.1
+
+# Logging
+python-logging-loki==0.3.1
+
+# Monitoreo
+prometheus-client==0.19.0
+
+# Tests (opcional)
+pytest==7.4.4
+pytest-asyncio==0.23.3
+httpx==0.26.0

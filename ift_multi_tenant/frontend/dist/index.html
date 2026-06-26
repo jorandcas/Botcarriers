@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IFT Multi-Tenant - Login</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen">
+    <div x-data="loginPage()" class="min-h-screen flex items-center justify-center px-4">
+        <!-- Logo y Título -->
+        <div class="max-w-md w-full space-y-8">
+            <div class="text-center">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-blue-600 mb-4">
+                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 010.947 1.684l10 20a1 1 0 001.68.947l10-20a1 1 0 011.68-.947H19a2 2 0 012-2V5a2 2 0 012-2h3a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h3.28a1 1 0 01.947-1.684l10-20a1 1 0 00-.947 1.684l-10 20a1 1 0 001.68.947z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 13v6m0-3a4 4 0 01-8 0m8 0V7a4 4 0 01-8 0"></path>
+                    </svg>
+                </div>
+                <h1 class="text-3xl font-bold text-gray-900">Consultas IFT</h1>
+                <p class="text-gray-600 mt-2">Sistema Multi-Tenant de Numeración</p>
+            </div>
+
+            <!-- Formulario de Login -->
+            <div class="bg-white rounded-2xl shadow-xl p-8">
+                <h2 class="text-2xl font-semibold text-gray-900 mb-6">Iniciar Sesión</h2>
+
+                <form @submit.prevent="login" class="space-y-6">
+                    <!-- Email -->
+                    <div>
+                        <label for="email" class="block text-sm font-medium text-gray-700 mb-2">
+                            Email
+                        </label>
+                        <input
+                            type="email"
+                            id="email"
+                            x-model="email"
+                            required
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                            placeholder="admin@empresa.com"
+                        >
+                    </div>
+
+                    <!-- Contraseña -->
+                    <div>
+                        <label for="password" class="block text-sm font-medium text-gray-700 mb-2">
+                            Contraseña
+                        </label>
+                        <div class="relative">
+                            <input
+                                type="password"
+                                id="password"
+                                x-model="password"
+                                required
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                                placeholder="•••••••••"
+                            >
+                            <button
+                                type="button"
+                                @click="showPassword = !showPassword"
+                                class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                            >
+                                <svg x-show="!showPassword" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 0 16 0zm4 3a3 3 0 11-6 0 3 3 0 0 16 0 3 3 0 11-10 0zm2 9a2 2 0 100 4 0 2 2 0 100-4 0 2 2 0 100-4 0z"></path>
+                                </svg>
+                                <svg x-show="showPassword" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 0 16 0zm4 3a3 3 0 11-10 0 3 3 0 0110 0zM2 9a2 2 0 100 4 0 2 2 0 100-4 0 2 2 0 100-4 0z"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Recordar -->
+                    <div class="flex items-center">
+                        <input
+                            type="checkbox"
+                            id="remember"
+                            x-model="remember"
+                            class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                        >
+                        <label for="remember" class="ml-2 block text-sm text-gray-700">
+                            Recordarme
+                        </label>
+                    </div>
+
+                    <!-- Error -->
+                    <div x-show="error" x-transition class="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-lg text-sm">
+                        <span x-text="error"></span>
+                    </div>
+
+                    <!-- Botón Login -->
+                    <button
+                        type="submit"
+                        :disabled="loading"
+                        class="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                        <span x-show="!loading">Iniciar Sesión</span>
+                        <span x-show="loading">Iniciando...</span>
+                    </button>
+                </form>
+
+                <!-- Footer -->
+                <div class="mt-6 text-center text-sm text-gray-500">
+                    <p>© 2024 Sistema Multi-Tenant IFT</p>
+                </div>
+            </div>
+
+            <!-- Info Cards -->
+            <div class="grid grid-cols-2 gap-4 mt-6">
+                <div class="bg-white rounded-xl p-4 shadow-sm">
+                    <div class="text-sm text-gray-500">Super Admin</div>
+                    <div class="font-semibold text-gray-900">Administrar</div>
+                </div>
+                <div class="bg-white rounded-xl p-4 shadow-sm">
+                    <div class="text-sm text-gray-500">Tenants</div>
+                    <div class="font-semibold text-gray-900">Consultar</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function loginPage() {
+            return {
+                email: '',
+                password: '',
+                remember: false,
+                showPassword: false,
+                loading: false,
+                error: '',
+
+                async login() {
+                    this.loading = true;
+                    this.error = '';
+
+                    try {
+                        const response = await fetch('/api/auth/login', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({
+                                email: this.email,
+                                password: this.password
+                            })
+                        });
+
+                        const data = await response.json();
+
+                        if (response.ok) {
+                            // Guardar tokens
+                            localStorage.setItem('access_token', data.access_token);
+                            localStorage.setItem('refresh_token', data.refresh_token);
+                            localStorage.setItem('user_id', data.user_id);
+                            localStorage.setItem('is_super_admin', data.is_super_admin);
+                            if (data.tenant_id) {
+                                localStorage.setItem('tenant_id', data.tenant_id);
+                            }
+
+                            // Redirigir según rol
+                            if (data.is_super_admin) {
+                                window.location.href = '/admin.html';
+                            } else {
+                                window.location.href = '/dashboard.html';
+                            }
+                        } else {
+                            this.error = data.detail || 'Error al iniciar sesión';
+                        }
+                    } catch (error) {
+                        this.error = 'Error de conexión. Intente nuevamente.';
+                    } finally {
+                        this.loading = false;
+                    }
+                }
+            }
+        }
+    </script>
+</body>
+</html>

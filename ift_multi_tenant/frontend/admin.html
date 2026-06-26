@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Super Admin - IFT Multi-Tenant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <div x-data="adminPanel()">
+        <!-- Sidebar -->
+        <div class="fixed inset-y-0 left-0 w-64 bg-white shadow-lg">
+            <div class="flex flex-col h-full">
+                <!-- Logo -->
+                <div class="p-6 border-b">
+                    <h1 class="text-xl font-bold text-gray-900">Super Admin</h1>
+                    <p class="text-sm text-gray-500">Panel de Control</p>
+                </div>
+
+                <!-- Navigation -->
+                <nav class="flex-1 p-4 space-y-2">
+                    <button @click="currentView = 'tenants'"
+                            :class="currentView === 'tenants' ? 'bg-blue-50 text-blue-700' : 'text-gray-600 hover:bg-gray-50'"
+                            class="w-full flex items-center gap-3 px-4 py-3 rounded-lg transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-6 0h6"></path>
+                        </svg>
+                        <span class="font-medium">Tenants</span>
+                    </button>
+
+                    <button @click="currentView = 'stats'"
+                            :class="currentView === 'stats' ? 'bg-blue-50 text-blue-700' : 'text-gray-600 hover:bg-gray-50'"
+                            class="w-full flex items-center gap-3 px-4 py-3 rounded-lg transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002 2zm2 8a2 2 0 100-4 2 2 0 000 4z"></path>
+                        </svg>
+                        <span class="font-medium">Estadísticas</span>
+                    </button>
+                </nav>
+
+                <!-- User Info -->
+                <div class="p-4 border-t">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center">
+                            <span class="text-white font-semibold">SA</span>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-medium text-gray-900 truncate" x-text="userName"></p>
+                            <p class="text-xs text-gray-500">Super Admin</p>
+                        </div>
+                    </div>
+                    <button @click="logout()" class="mt-3 w-full flex items-center justify-center gap-2 text-sm text-gray-600 hover:text-gray-900">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4 4m4 4H7m10 0v3a2 2 0 01-2 2H9a2 2 0 01-2-2V7a2 2 0 012-2h12a2 2 0 012 2v3"></path>
+                        </svg>
+                        Cerrar Sesión
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="ml-64">
+            <!-- Header -->
+            <header class="bg-white shadow-sm">
+                <div class="px-8 py-4">
+                    <h2 class="text-2xl font-bold text-gray-900" x-text="pageTitle"></h2>
+                </div>
+            </header>
+
+            <!-- Content -->
+            <main class="p-8">
+                <!-- Tenants View -->
+                <div x-show="currentView === 'tenants'">
+                    <!-- Stats Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                        <div class="bg-white rounded-xl shadow-sm p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm text-gray-500">Total Tenants</p>
+                                    <p class="text-3xl font-bold text-gray-900" x-text="stats.total"></p>
+                                </div>
+                                <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+                                    <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-6 0h6"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-xl shadow-sm p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm text-gray-500">Activos</p>
+                                    <p class="text-3xl font-bold text-green-600" x-text="stats.active"></p>
+                                </div>
+                                <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                                    <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-6m6 0l-10 6"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-xl shadow-sm p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm text-gray-500">Suspendidos</p>
+                                    <p class="text-3xl font-bold text-red-600" x-text="stats.suspended"></p>
+                                </div>
+                                <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center">
+                                    <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Create Tenant Button -->
+                    <div class="mb-6">
+                        <button @click="showCreateModal = true"
+                                class="inline-flex items-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-700 transition">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0h6"></path>
+                            </svg>
+                            Nuevo Tenant
+                        </button>
+                    </div>
+
+                    <!-- Tenants Table -->
+                    <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tenant</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Plan</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Estado</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Consultas</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                <template x-for="tenant in tenants" :key="tenant.id">
+                                    <tr class="hover:bg-gray-50">
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <div class="text-sm font-medium text-gray-900" x-text="tenant.name"></div>
+                                            <div class="text-sm text-gray-500" x-text="tenant.id.substring(0, 8) + '...'"></div>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <div class="text-sm text-gray-900" x-text="tenant.email"></div>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800" x-text="tenant.subscription_plan"></span>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium"
+                                                  :class="tenant.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'">
+                                                <span x-show="tenant.status === 'active'" class="w-1.5 h-1.5 bg-green-600 rounded-full"></span>
+                                                <span class="capitalize" x-text="tenant.status"></span>
+                                            </span>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <div class="text-sm text-gray-900" x-text="tenant.current_month_consultations + ' / ' + tenant.max_consultations_per_month"></div>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm">
+                                            <button @click="viewTenant(tenant)" class="text-blue-600 hover:text-blue-900 mr-3">Ver</button>
+                                            <button x-show="tenant.status === 'active'" @click="suspendTenant(tenant)" class="text-red-600 hover:text-red-900 mr-3">Suspender</button>
+                                            <button x-show="tenant.status === 'suspended'" @click="activateTenant(tenant)" class="text-green-600 hover:text-green-900">Activar</button>
+                                        </td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination -->
+                    <div class="mt-6 flex items-center justify-between">
+                        <div class="text-sm text-gray-700">
+                            Mostrando <span class="font-medium" x-text="(currentPage - 1) * pageSize + 1"></span> a
+                            <span class="font-medium" x-text="Math.min(currentPage * pageSize, total)"></span> de
+                            <span class="font-medium" x-text="total"></span> tenants
+                        </div>
+                        <div class="flex gap-2">
+                            <button @click="previousPage()" :disabled="currentPage === 1"
+                                    class="px-3 py-2 border border-gray-300 rounded-lg text-sm font-medium hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">
+                                Anterior
+                            </button>
+                            <button @click="nextPage()" :disabled="currentPage >= totalPages"
+                                    class="px-3 py-2 border border-gray-300 rounded-lg text-sm font-medium hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">
+                                Siguiente
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats View -->
+                <div x-show="currentView === 'stats'">
+                    <div class="text-center text-gray-500 py-12">
+                        <svg class="w-16 h-16 mx-auto mb-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002 2zm2 8a2 2 0 100-4 2 2 0 000 4z"></path>
+                        </svg>
+                        <p>Estadísticas próximamente...</p>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- Create Tenant Modal -->
+        <div x-show="showCreateModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" x-transition>
+            <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full mx-4 max-h-[90vh] overflow-y-auto">
+                <div class="p-6 border-b sticky top-0 bg-white rounded-t-2xl">
+                    <h3 class="text-xl font-bold text-gray-900">Crear Nuevo Tenant</h3>
+                    <button @click="showCreateModal = false" class="absolute top-6 right-6 text-gray-400 hover:text-gray-600">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <form @submit.prevent="createTenant" class="p-6 space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Nombre Empresa *</label>
+                        <input type="text" x-model="newTenant.name" required
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                               placeholder="Ej: Mi Empresa SA">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Email Admin *</label>
+                        <input type="email" x-model="newTenant.email" required
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                               placeholder="admin@empresa.com">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Contraseña *</label>
+                            <input type="password" x-model="newTenant.password" required
+                                   class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                   placeholder="•••••••••">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Confirmar *</label>
+                            <input type="password" x-model="newTenant.confirm_password" required
+                                   class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                   placeholder="•••••••••">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Plan de Suscripción</label>
+                        <select x-model="newTenant.subscription_plan"
+                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <option value="basic">Basic (1,000 consultas/mes)</option>
+                            <option value="standard">Standard (4,000 consultas/mes)</option>
+                            <option value="premium">Premium (10,000 consultas/mes)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Días de Prueba</label>
+                        <input type="number" x-model="newTenant.trial_days" value="30" min="0" max="90"
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+
+                    <!-- Error -->
+                    <div x-show="createError" class="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-lg text-sm">
+                        <span x-text="createError"></span>
+                    </div>
+
+                    <!-- Success -->
+                    <div x-show="createSuccess" class="bg-green-50 border border-green-200 text-green-600 px-4 py-3 rounded-lg text-sm">
+                        <span x-text="createSuccess"></span>
+                    </div>
+
+                    <div class="flex gap-3 pt-4">
+                        <button type="button" @click="showCreateModal = false"
+                                class="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">
+                            Cancelar
+                        </button>
+                        <button type="submit" :disabled="creating"
+                                class="flex-1 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 disabled:opacity-50">
+                            <span x-show="!creating">Crear Tenant</span>
+                            <span x-show="creating">Creando...</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function adminPanel() {
+            return {
+                currentView: 'tenants',
+                userName: '',
+                accessToken: localStorage.getItem('access_token'),
+                tenants: [],
+                stats: { total: 0, active: 0, suspended: 0 },
+                currentPage: 1,
+                pageSize: 10,
+                total: 0,
+                totalPages: 1,
+
+                // Create Tenant
+                showCreateModal: false,
+                newTenant: {
+                    name: '',
+                    email: '',
+                    password: '',
+                    confirm_password: '',
+                    subscription_plan: 'standard',
+                    trial_days: 30
+                },
+                creating: false,
+                createError: '',
+                createSuccess: '',
+
+                init() {
+                    this.checkAuth();
+                    this.loadTenants();
+                    this.loadStats();
+                },
+
+                checkAuth() {
+                    if (!this.accessToken) {
+                        window.location.href = '/index.html';
+                        return;
+                    }
+
+                    // Get user info
+                    fetch('/api/auth/me', {
+                        headers: { 'Authorization': `Bearer ${this.accessToken}` }
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        this.userName = data.full_name || data.email;
+                    })
+                    .catch(() => {
+                        this.logout();
+                    });
+                },
+
+                async loadTenants() {
+                    try {
+                        const response = await fetch(`/api/admin/tenants?page=${this.currentPage}&page_size=${this.pageSize}`, {
+                            headers: { 'Authorization': `Bearer ${this.accessToken}` }
+                        });
+
+                        const data = await response.json();
+
+                        if (response.ok) {
+                            this.tenants = data.tenants;
+                            this.total = data.total;
+                            this.totalPages = Math.ceil(data.total / this.pageSize);
+                        }
+                    } catch (error) {
+                        console.error('Error loading tenants:', error);
+                    }
+                },
+
+                async loadStats() {
+                    try {
+                        const response = await fetch('/api/admin/tenants?page=1&page_size=1000', {
+                            headers: { 'Authorization': `Bearer ${this.accessToken}` }
+                        });
+
+                        const data = await response.json();
+
+                        if (response.ok) {
+                            this.stats.total = data.total;
+                            this.stats.active = data.tenants.filter(t => t.status === 'active').length;
+                            this.stats.suspended = data.tenants.filter(t => t.status === 'suspended').length;
+                        }
+                    } catch (error) {
+                        console.error('Error loading stats:', error);
+                    }
+                },
+
+                async createTenant() {
+                    // Validar
+                    if (this.newTenant.password !== this.newTenant.confirm_password) {
+                        this.createError = 'Las contraseñas no coinciden';
+                        return;
+                    }
+
+                    if (this.newTenant.password.length < 6) {
+                        this.createError = 'La contraseña debe tener al menos 6 caracteres';
+                        return;
+                    }
+
+                    this.creating = true;
+                    this.createError = '';
+
+                    try {
+                        const response = await fetch('/api/admin/tenants', {
+                            method: 'POST',
+                            headers: {
+                                'Authorization': `Bearer ${this.accessToken}`,
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify(this.newTenant)
+                        });
+
+                        const data = await response.json();
+
+                        if (response.ok) {
+                            this.createSuccess = 'Tenant creado exitosamente';
+
+                            // Reset form
+                            this.newTenant = {
+                                name: '',
+                                email: '',
+                                password: '',
+                                confirm_password: '',
+                                subscription_plan: 'standard',
+                                trial_days: 30
+                            };
+
+                            // Reload tenants and close modal after 2 seconds
+                            setTimeout(() => {
+                                this.showCreateModal = false;
+                                this.loadTenants();
+                                this.loadStats();
+                                this.createSuccess = '';
+                            }, 2000);
+                        } else {
+                            this.createError = data.detail || 'Error creando tenant';
+                        }
+                    } catch (error) {
+                        this.createError = 'Error de conexión';
+                    } finally {
+                        this.creating = false;
+                    }
+                },
+
+                async suspendTenant(tenant) {
+                    if (!confirm(`¿Suspender tenant ${tenant.name}`)) return;
+
+                    try {
+                        const response = await fetch(`/api/admin/tenants/${tenant.id}/suspend`, {
+                            method: 'POST',
+                            headers: { 'Authorization': `Bearer ${this.accessToken}` }
+                        });
+
+                        if (response.ok) {
+                            alert('Tenant suspendido');
+                            this.loadTenants();
+                            this.loadStats();
+                        }
+                    } catch (error) {
+                        alert('Error suspendiendo tenant');
+                    }
+                },
+
+                async activateTenant(tenant) {
+                    try {
+                        const response = await fetch(`/api/admin/tenants/${tenant.id}/activate`, {
+                            method: 'POST',
+                            headers: { 'Authorization': `Bearer ${this.accessToken}` }
+                        });
+
+                        if (response.ok) {
+                            alert('Tenant activado');
+                            this.loadTenants();
+                            this.loadStats();
+                        }
+                    } catch (error) {
+                        alert('Error activando tenant');
+                    }
+                },
+
+                viewTenant(tenant) {
+                    alert(`Ver detalles de ${tenant.name}\n\nFuncionalidad próximamente...`);
+                },
+
+                nextPage() {
+                    if (this.currentPage < this.totalPages) {
+                        this.currentPage++;
+                        this.loadTenants();
+                    }
+                },
+
+                previousPage() {
+                    if (this.currentPage > 1) {
+                        this.currentPage--;
+                        this.loadTenants();
+                    }
+                },
+
+                logout() {
+                    localStorage.clear();
+                    window.location.href = '/index.html';
+                },
+
+                get pageTitle() {
+                    return this.currentView === 'tenants' ? 'Gestionar Tenants' : 'Estadísticas';
+                }
+            }
+        }
+    </script>
+</body>
+</html>
