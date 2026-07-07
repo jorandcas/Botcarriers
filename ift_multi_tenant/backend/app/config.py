@@ -16,16 +16,16 @@ class Settings(BaseSettings):
     DEBUG: bool = True
 
     # Database
-    DATABASE_URL: str = "postgresql://ift_admin:ift_secure_password_2024@localhost:5432/ift_multi_tenant"
-    POSTGRES_USER: str = "ift_admin"
-    POSTGRES_PASSWORD: str = "ift_secure_password_2024"
+    DATABASE_URL: str = ""  # Se lee de variable de entorno
+    POSTGRES_USER: str = ""
+    POSTGRES_PASSWORD: str = ""
     POSTGRES_DB: str = "ift_multi_tenant"
-    POSTGRES_HOST: str = "localhost"
+    POSTGRES_HOST: str = "ift-postgres"  # Nombre del servicio en Coolify
     POSTGRES_PORT: int = 5432
 
     # Redis
-    REDIS_URL: str = "redis://localhost:6379/0"
-    REDIS_HOST: str = "localhost"
+    REDIS_URL: str = ""  # Se lee de variable de entorno
+    REDIS_HOST: str = "ift-redis"  # Nombre del servicio en Coolify
     REDIS_PORT: int = 6379
     REDIS_DB: int = 0
 
@@ -55,8 +55,8 @@ class Settings(BaseSettings):
     TEMP_DIR: str = "temp"
 
     # Celery
-    CELERY_BROKER_URL: str = "redis://localhost:6379/0"
-    CELERY_RESULT_BACKEND: str = "redis://localhost:6379/0"
+    CELERY_BROKER_URL: str = ""  # Se lee de variable de entorno
+    CELERY_RESULT_BACKEND: str = ""  # Se lee de variable de entorno
     CELERY_TASK_SERIALIZER: str = "json"
     CELERY_RESULT_SERIALIZER: str = "json"
     CELERY_ACCEPT_CONTENT: list = ["json"]
